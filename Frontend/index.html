@@ -1,13 +1,384 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
+    <title>AI Greeting Generator</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: linear-gradient(135deg, #dce6ff 0%, #f1eaff 50%, #ffe6f2 100%);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+
+      .card {
+        width: 100%;
+        max-width: 420px;
+        background-color: #ffffff;
+        border-radius: 24px;
+        padding: 36px 28px;
+        box-shadow: 0 20px 50px rgba(79, 70, 229, 0.12);
+        text-align: center;
+      }
+
+      .icon-badge {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background-color: #7c5dfa;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 18px;
+        box-shadow: 0 10px 24px rgba(124, 93, 250, 0.28);
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: 26px;
+        font-weight: 700;
+        color: #4338ca;
+        letter-spacing: -0.3px;
+      }
+
+      .subtitle {
+        margin: 0 0 18px;
+        font-size: 14px;
+        line-height: 1.5;
+        color: #64748b;
+      }
+
+      .pill-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 16px;
+        margin-bottom: 22px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #475569;
+        background-color: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+
+      .info-box {
+        display: none;
+        margin-bottom: 18px;
+        padding: 10px 14px;
+        border-radius: 12px;
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        font-size: 12.5px;
+        color: #475569;
+        text-align: left;
+        line-height: 1.45;
+      }
+
+      .info-box.open {
+        display: block;
+      }
+
+      input[type="text"] {
+        width: 100%;
+        padding: 13px 15px;
+        font-size: 14.5px;
+        color: #1e293b;
+        background-color: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        outline: none;
+        margin-bottom: 14px;
+      }
+
+      input[type="text"]:focus {
+        border-color: #7c5dfa;
+      }
+
+      .submit-btn {
+        width: 100%;
+        padding: 13px 18px;
+        font-size: 15px;
+        font-weight: 600;
+        color: #ffffff;
+        background-color: #a5b4fc;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+      }
+
+      .submit-btn:hover:not(:disabled) {
+        background-color: #818cf8;
+      }
+
+      .submit-btn:disabled {
+        opacity: 0.75;
+        cursor: not-allowed;
+      }
+
+      .error-box {
+        display: none;
+        margin-top: 16px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        background-color: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #b91c1c;
+        font-size: 13px;
+        text-align: left;
+      }
+
+      .error-box.show {
+        display: block;
+      }
+
+      .result-box {
+        display: none;
+        margin-top: 18px;
+        padding: 14px;
+        border-radius: 12px;
+        background-color: #f5f3ff;
+        border: 1px solid #ddd6fe;
+        text-align: left;
+      }
+
+      .result-box.show {
+        display: block;
+      }
+
+      .result-text {
+        margin: 0 0 10px;
+        font-size: 14px;
+        line-height: 1.55;
+        color: #1e293b;
+        white-space: pre-line;
+      }
+
+      .copy-btn {
+        padding: 6px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #4f46e5;
+        background-color: #ffffff;
+        border: 1px solid #c7d2fe;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <main class="card">
+      <div class="icon-badge">
+        <svg
+          width="28"
+          height="28"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="#ffffff"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z" />
+          <path d="M19 14l0.9 2.1L22 17l-2.1 0.9L19 20l-0.9-2.1L16 17l2.1-0.9L19 14z" />
+        </svg>
+      </div>
+
+      <h1>AI Greeting Generator</h1>
+      <p class="subtitle">
+        Enter a name and let AI craft a warm, personalized greeting just for them.
+      </p>
+
+      <button type="button" class="pill-btn" id="infoToggleBtn">
+        What will you learn?
+      </button>
+
+      <div class="info-box" id="infoBox">
+        Connects a frontend interface to a Node.js backend API (`/generator`)
+        to generate personalized greetings from a name input.
+      </div>
+
+      <form id="greetingForm">
+        <input
+          type="text"
+          id="nameInput"
+          placeholder="Enter a name, e.g. Venkat"
+          autocomplete="off"
+        />
+        <button type="submit" class="submit-btn" id="submitBtn">
+          Generate Greeting
+        </button>
+      </form>
+
+      <div class="error-box" id="errorBox"></div>
+
+      <div class="result-box" id="resultBox">
+        <p class="result-text" id="resultText"></p>
+        <button type="button" class="copy-btn" id="copyBtn">Copy Greeting</button>
+      </div>
+    </main>
+
+    <script>
+      const infoToggleBtn = document.getElementById("infoToggleBtn");
+      const infoBox = document.getElementById("infoBox");
+      const greetingForm = document.getElementById("greetingForm");
+      const nameInput = document.getElementById("nameInput");
+      const submitBtn = document.getElementById("submitBtn");
+      const errorBox = document.getElementById("errorBox");
+      const resultBox = document.getElementById("resultBox");
+      const resultText = document.getElementById("resultText");
+      const copyBtn = document.getElementById("copyBtn");
+
+      infoToggleBtn.addEventListener("click", () => {
+        infoBox.classList.toggle("open");
+      });
+
+      function showError(msg) {
+        errorBox.textContent = msg;
+        errorBox.classList.add("show");
+        resultBox.classList.remove("show");
+      }
+
+      function clearMessages() {
+        errorBox.textContent = "";
+        errorBox.classList.remove("show");
+        resultBox.classList.remove("show");
+        copyBtn.textContent = "Copy Greeting";
+      }
+
+      function extractGreetingText(payload) {
+        if (!payload) return "";
+        if (typeof payload === "string") return payload.trim();
+
+        if (Array.isArray(payload)) {
+          const texts = payload
+            .map((item) => extractGreetingText(item))
+            .filter(Boolean);
+          return texts.join("\n").trim();
+        }
+
+        if (
+          payload.type === "output_text" &&
+          typeof payload.text === "string" &&
+          payload.text.trim()
+        ) {
+          return payload.text.trim();
+        }
+
+        if (Array.isArray(payload.content)) {
+          const fromContent = extractGreetingText(payload.content);
+          if (fromContent) return fromContent;
+        }
+
+        const preferredKeys = [
+          "greeting",
+          "message",
+          "result",
+          "output_text",
+          "output",
+          "reply",
+          "response",
+          "data",
+          "text",
+        ];
+
+        for (const key of preferredKeys) {
+          const val = payload[key];
+          if (val !== undefined && val !== null) {
+            if (
+              key === "text" &&
+              val.trim() === "output_text" &&
+              payload.type === "output_text"
+            ) {
+              continue;
+            }
+            if (typeof val === "string" && val.trim()) {
+              return val.trim();
+            }
+            if (typeof val === "object") {
+              const nested = extractGreetingText(val);
+              if (nested) return nested;
+            }
+          }
+        }
+
+        return "";
+      }
+
+      greetingForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const trimmedName = nameInput.value.trim();
+
+        clearMessages();
+
+        if (!trimmedName) {
+          showError("Please enter a name first.");
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Generating...";
+
+        try {
+          const response = await fetch("http://localhost:3001/generator", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              name: trimmedName,
+              prompt: `Write a warm, personalized greeting for ${trimmedName}.`,
+            }),
+          });
+
+          const rawText = await response.text();
+          let data;
+          try {
+            data = JSON.parse(rawText);
+          } catch {
+            data = rawText;
+          }
+
+          if (!response.ok) {
+            throw new Error(
+              (data && data.error) || `Server error: ${response.status}`
+            );
+          }
+
+          const output = extractGreetingText(data);
+          resultText.textContent = output || rawText;
+          resultBox.classList.add("show");
+        } catch (err) {
+          showError(err.message || "Failed to connect to backend.");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Generate Greeting";
+        }
+      });
+
+      copyBtn.addEventListener("click", async () => {
+        if (!resultText.textContent) return;
+        try {
+          await navigator.clipboard.writeText(resultText.textContent);
+          copyBtn.textContent = "Copied!";
+          setTimeout(() => {
+            copyBtn.textContent = "Copy Greeting";
+          }, 2000);
+        } catch {
+          copyBtn.textContent = "Copy failed";
+        }
+      });
+    </script>
   </body>
 </html>
