@@ -16,7 +16,7 @@ function App() {
     setGreeting("");
 
     try {
-      const response = await fetch("http://localhost:3001/generator", {
+      const response = await fetch("https://ai-greeting-generator-tint.onrender.com/generator", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
